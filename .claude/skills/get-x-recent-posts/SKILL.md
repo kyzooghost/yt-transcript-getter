@@ -21,6 +21,7 @@ Collect recent posts for a list of X accounts into one JSONL file, then summaris
 
 - `yt-dlp` (cookies export), `uv` (Python runtime). Chrome logged into x.com.
 - macOS keychain Allow prompt appears when cookies are exported - user must Allow.
+- `CHROME_PROFILE`: the Chrome profile folder logged into x.com (for example `Profile 2`). Set it in the gitignored repo-root `.env` (template: `.env.example`) or in the shell. Defaults to `Default`. Find the folder name in `chrome://version` ("Profile Path").
 
 ## Workflow
 
