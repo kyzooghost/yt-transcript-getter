@@ -1,6 +1,6 @@
 ---
 name: get-x-recent-posts
-description: Dump recent posts (last N hours, default 24) for a list of X accounts to JSONL using Chrome-cookie auth against x.com GraphQL, then produce a narrative markdown summary with inline post links per claim. Use when the user wants to collect/summarise recent X/Twitter activity for one or more accounts, e.g. /get-x-recent-posts --hours 24 https://x.com/yeonwoo1102 @waveking1314 or --accounts x/robinhood-accounts.txt.
+description: Dump recent posts (last N hours, default 24) for a list of X accounts to JSONL using Chrome-cookie auth against x.com GraphQL, then produce a narrative markdown summary with inline post links per claim. Use when the user wants to collect/summarise recent X/Twitter activity for one or more accounts, With no accounts given, it uses every x/*.txt file, and it opens the summary in the browser when done. E.g. /get-x-recent-posts --hours 24 https://x.com/yeonwoo1102 @waveking1314 or --accounts x/robinhood-accounts.txt.
 ---
 
 # Get X Recent Posts
@@ -10,11 +10,12 @@ Collect recent posts for a list of X accounts into one JSONL file, then summaris
 ## Usage
 
 ```
-/get-x-recent-posts [--hours 24] [--max-per-account 800] [--accounts <file>] <url|handle> [<url|handle> ...]
+/get-x-recent-posts [--hours 24] [--max-per-account 800] [--accounts <file>] [<url|handle> ...]
 ```
 
+- **Default**: with no accounts given (no inline args and no `--accounts`), read every `x/*.txt` file in the repo and use all their accounts.
 - Inputs accept `https://x.com/<handle>`, `@handle`, or bare `handle`.
-- `--accounts <file>` reads one URL/handle per line (blank lines and `#` comments ignored). Combine with inline args or use alone.
+- `--accounts <file>` reads one URL/handle per line (blank lines and `#` comments ignored). Combine with inline args or use alone. Explicit inputs replace the `x/*.txt` default.
 - `--hours` default 24. `--max-per-account` default 800 (safety cap).
 
 ## Prerequisites
@@ -27,7 +28,7 @@ Collect recent posts for a list of X accounts into one JSONL file, then summaris
 
 ### 1. Normalise account list
 
-Parse inline args + `--accounts` file(s) into a de-duplicated list of handles (strip `https://x.com/`, `@`, trailing slashes, query strings). Compute `<run>` = `YYYYMMDD-HHMM` UTC.
+If no inline args and no `--accounts` are given, read all `x/*.txt` files (`ls x/*.txt`). Parse inline args + `--accounts` file(s) (or the `x/*.txt` default) into a de-duplicated list of handles (strip `https://x.com/`, `@`, trailing slashes, query strings). Compute `<run>` = `YYYYMMDD-HHMM` UTC.
 
 ### 2. Export cookies once
 
@@ -80,6 +81,14 @@ uv run --with requests==2.32.3 python -c "import json;[json.loads(l) for l in op
 ```
 
 Report per-account counts, merged line count, invalid count, summary path, and any skipped accounts.
+
+### 7. Open the summary
+
+When verification passes, open the summary in a browser. Try Chrome first, then Firefox:
+
+```bash
+open -a "Google Chrome" output/summary-<run>.md || open -a Firefox output/summary-<run>.md
+```
 
 ## JSONL schema
 
